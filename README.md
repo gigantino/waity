@@ -73,8 +73,10 @@ DISCORD_TOKEN=... waity-bot -dir /srv/minecraft/server -links /srv/minecraft/lin
 
 - `/whitelist username` adds the Minecraft account, one per Discord member, and sets the member's nickname to it. `-links` is the file that remembers who added which account.
 - `/protip add|list|remove` manages the tips file. Administrators only, and only registered when `-tips` is set.
+- `-chat <channel id>` mirrors the game chat with that Discord channel in both directions. A message gets a 💤 reaction when nobody was in the game to see it. Turn on the Message Content intent for the bot in the Discord developer portal first.
+- `-role <role id>` gives that role to every member who whitelists an account, and on start to everyone who already has. Let only that role send messages in the chat channel to keep it to whitelisted players.
 
-Invite the bot with the `bot` and `applications.commands` scopes and the Manage Nicknames permission. Set `DISCORD_GUILD_ID` to register the commands in one server only. [deploy/waity-bot.service](deploy/waity-bot.service) is a systemd unit that reads `DISCORD_TOKEN` from a `bot.env` file.
+Invite the bot with the `bot` and `applications.commands` scopes and the Manage Nicknames permission, plus Manage Roles for `-role` with the bot's own role above that one. Set `DISCORD_GUILD_ID` to register the commands in one server only. [deploy/waity-bot.service](deploy/waity-bot.service) is a systemd unit that reads `DISCORD_TOKEN` from a `bot.env` file.
 
 ## Changing the lobby
 

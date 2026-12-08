@@ -24,6 +24,9 @@ type bot struct {
 	address    string
 	skins      string
 	tips       *tipBook
+	gameLog    string
+	chat       string
+	role       string
 }
 
 func main() {
@@ -33,6 +36,8 @@ func main() {
 	skins := flag.String("skins", "https://nmsr.nickac.dev", "NMSR instance that renders the skin preview")
 	tipsPath := flag.String("tips", "", "file with one pro tip per line that admins manage with /protip")
 	playersPath := flag.String("players", "", "file written by waity -players, shown as the bot's status")
+	chat := flag.String("chat", "", "id of the Discord channel that mirrors the game chat")
+	role := flag.String("role", "", "id of the Discord role given to every member who whitelists an account")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -46,6 +51,9 @@ func main() {
 		address:    *address,
 		skins:      strings.TrimRight(*skins, "/"),
 		tips:       &tipBook{path: *tipsPath},
+		gameLog:    filepath.Join(*dir, "logs", "latest.log"),
+		chat:       *chat,
+		role:       *role,
 	}
 
 	session, err := discordgo.New("Bot " + token)
@@ -54,6 +62,10 @@ func main() {
 	}
 	session.Identify.Intents = discordgo.IntentsNone
 	session.AddHandler(b.handle)
+	if b.chat != "" {
+		session.Identify.Intents = discordgo.IntentsGuildMessages | discordgo.IntentMessageContent
+		session.AddHandler(b.hear)
+	}
 	if err := session.Open(); err != nil {
 		log.Fatalf("bot: cannot connect to Discord: %v", err)
 	}
@@ -86,6 +98,12 @@ func main() {
 	defer cancel()
 	if *playersPath != "" {
 		go showPlayers(ctx, session, *playersPath)
+	}
+	if b.chat != "" {
+		go b.showChat(ctx, session)
+	}
+	if b.role != "" {
+		go b.grantAll(session)
 	}
 	<-ctx.Done()
 }
@@ -128,6 +146,12 @@ func (b *bot) whitelistCommand(s *discordgo.Session, i *discordgo.InteractionCre
 		if err := s.GuildMemberNickname(i.GuildID, user.ID, name); err != nil {
 			log.Printf("bot: cannot rename %s to %s: %v", user.ID, name, err)
 			reply += " I could not change your nickname here to match, so set it yourself."
+		}
+	}
+	if name != "" && b.role != "" && i.GuildID != "" {
+		if err := s.GuildMemberRoleAdd(i.GuildID, user.ID, b.role); err != nil {
+			log.Printf("bot: cannot give %s the whitelisted role: %v", user.ID, err)
+			reply += " I could not give you the whitelisted role, so ask an admin for it."
 		}
 	}
 	edit := &discordgo.WebhookEdit{Content: &reply}

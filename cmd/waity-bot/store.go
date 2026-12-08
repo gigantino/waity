@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"log"
 	"sync"
 
 	"github.com/gigantino/waity/internal/whitelist"
@@ -18,6 +19,16 @@ type store struct {
 type claim struct {
 	replaced *whitelist.Entry
 	changed  bool
+}
+
+func (s *store) links() map[string]whitelist.Entry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	links := map[string]whitelist.Entry{}
+	if err := whitelist.ReadJSON(s.linksPath, &links); err != nil {
+		log.Printf("bot: cannot read %s: %v", s.linksPath, err)
+	}
+	return links
 }
 
 func (s *store) claim(discordID string, account whitelist.Entry) (claim, error) {
