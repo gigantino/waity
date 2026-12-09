@@ -22,14 +22,23 @@ const (
 	unheard       = "💤"
 )
 
+var announced = regexp.MustCompile(`^\[[0-9:]{8}\] \[Server thread/INFO\]: System chat: (.+)$`)
+
 var spoken = regexp.MustCompile(`^\[[0-9:]{8}\] \[Async Chat Thread - #\d+/INFO\]: (?:\[Not Secure\] )?<(\w{1,16})> (.+)$`)
 
 func said(line string) (string, bool) {
-	match := spoken.FindStringSubmatch(strings.TrimRight(line, "\r"))
-	if match == nil {
-		return "", false
+	line = strings.TrimRight(line, "\r")
+	if match := spoken.FindStringSubmatch(line); match != nil {
+		return "**" + strings.ReplaceAll(match[1], "_", `\_`) + "**: " + match[2], true
 	}
-	return "**" + strings.ReplaceAll(match[1], "_", `\_`) + "**: " + match[2], true
+	if match := announced.FindStringSubmatch(line); match != nil {
+		return system(match[1]), true
+	}
+	return "", false
+}
+
+func system(text string) string {
+	return "`" + strings.ReplaceAll(text, "`", "'") + "`"
 }
 
 func heard(content string, attachments int) string {
@@ -131,7 +140,7 @@ func (b *bot) showChat(ctx context.Context, s *discordgo.Session) {
 		}
 		for _, tip := range tips.lines() {
 			if tip != "" {
-				messages = append(messages, "**pro tip**: "+tip)
+				messages = append(messages, system("pro tip: "+tip))
 			}
 		}
 		for _, content := range batches(messages, discordLength) {

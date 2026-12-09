@@ -143,6 +143,9 @@ func (l *Lobby) Serve(conn net.Conn, r *bufio.Reader, name string, protocol int3
 		log.Printf("lobby: %s could not log in: %v", name, err)
 		return
 	}
+	if !visit {
+		l.opts.Home.Wake(p.profile.Name)
+	}
 	if err := l.configure(p, r); err != nil {
 		log.Printf("lobby: %s dropped during configuration: %v", p.profile.Name, err)
 		return

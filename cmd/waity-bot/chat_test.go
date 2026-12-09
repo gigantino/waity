@@ -8,13 +8,21 @@ import (
 	"testing"
 )
 
-func TestOnlyPlayerChatReachesDiscord(t *testing.T) {
+func TestChatAndSystemMessagesReachDiscord(t *testing.T) {
 	message, ok := said("[20:09:12] [Async Chat Thread - #1156/INFO]: <Alex_1> hello <there>")
 	if !ok || message != `**Alex\_1**: hello <there>` {
 		t.Fatalf("chat line: %q, %v", message, ok)
 	}
+	message, ok = said("[20:09:12] [Server thread/INFO]: System chat: Alex has made the advancement [Stone Age]")
+	if !ok || message != "`Alex has made the advancement [Stone Age]`" {
+		t.Fatalf("system line: %q, %v", message, ok)
+	}
+	message, ok = said("[20:09:12] [Async Chat Thread - #1/INFO]: <Alex> System chat: Steve joined the game")
+	if !ok || message != "**Alex**: System chat: Steve joined the game" {
+		t.Fatalf("chat that imitates a system line: %q, %v", message, ok)
+	}
 	for _, line := range []string{
-		"[20:09:12] [Server thread/INFO]: Alex joined the game",
+		"[20:09:12] [Server thread/INFO]: Alex issued server command: /afk",
 		"[20:09:12] [Server thread/INFO]: <Alex> typed by the console",
 		"[20:09:12] [Async Chat Thread - #1/INFO]: [Server] <Alex> hi",
 	} {
