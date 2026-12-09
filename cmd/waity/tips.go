@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -13,6 +14,11 @@ import (
 func (g *gate) tip(ctx context.Context) {
 	if g.cfg.tips == "" {
 		return
+	}
+	if g.cfg.tipLog != "" {
+		if err := os.WriteFile(g.cfg.tipLog, nil, 0o644); err != nil {
+			log.Printf("waity: tips: %v", err)
+		}
 	}
 	tipper := tips.Tipper{Path: g.cfg.tips}
 	ticker := time.NewTicker(g.cfg.tipEvery)
@@ -38,6 +44,11 @@ func (g *gate) tip(ctx context.Context) {
 			log.Printf("waity: tips: %v", err)
 		} else if tip != "" {
 			log.Printf("waity: tip: %s", tip)
+			if g.cfg.tipLog != "" {
+				if err := tips.Record(g.cfg.tipLog, tip); err != nil {
+					log.Printf("waity: tips: %v", err)
+				}
+			}
 		}
 	}
 }

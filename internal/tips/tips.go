@@ -91,6 +91,16 @@ func message(tip string) string {
 	return strings.TrimSpace(out.String())
 }
 
+func Record(path, tip string) error {
+	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.WriteString(tip + "\n")
+	return err
+}
+
 func Load(path string) ([]string, error) {
 	raw, err := os.ReadFile(path)
 	if os.IsNotExist(err) {

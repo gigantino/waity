@@ -119,6 +119,7 @@ func (t *tail) lines() []string {
 
 func (b *bot) showChat(ctx context.Context, s *discordgo.Session) {
 	source := &tail{path: b.gameLog}
+	tips := &tail{path: b.tipLog}
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
@@ -126,6 +127,11 @@ func (b *bot) showChat(ctx context.Context, s *discordgo.Session) {
 		for _, line := range source.lines() {
 			if message, ok := said(line); ok {
 				messages = append(messages, message)
+			}
+		}
+		for _, tip := range tips.lines() {
+			if tip != "" {
+				messages = append(messages, "**pro tip**: "+tip)
 			}
 		}
 		for _, content := range batches(messages, discordLength) {

@@ -25,6 +25,7 @@ type bot struct {
 	skins      string
 	tips       *tipBook
 	gameLog    string
+	tipLog     string
 	chat       string
 	role       string
 }
@@ -36,6 +37,7 @@ func main() {
 	skins := flag.String("skins", "https://nmsr.nickac.dev", "NMSR instance that renders the skin preview")
 	tipsPath := flag.String("tips", "", "file with one pro tip per line that admins manage with /protip")
 	playersPath := flag.String("players", "", "file written by waity -players, shown as the bot's status")
+	tipLog := flag.String("tip-log", "", "file written by waity -tip-log, so the chat channel shows the tips too")
 	chat := flag.String("chat", "", "id of the Discord channel that mirrors the game chat")
 	role := flag.String("role", "", "id of the Discord role given to every member who whitelists an account")
 	flag.Parse()
@@ -52,6 +54,7 @@ func main() {
 		skins:      strings.TrimRight(*skins, "/"),
 		tips:       &tipBook{path: *tipsPath},
 		gameLog:    filepath.Join(*dir, "logs", "latest.log"),
+		tipLog:     *tipLog,
 		chat:       *chat,
 		role:       *role,
 	}

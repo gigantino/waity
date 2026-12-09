@@ -56,6 +56,7 @@ waity writes the data pack behind `/lobby` into the world folder each time it st
 - `-hold <file>`: while the file exists, waity does not start the server and players stay in the lobby. A server that is already running keeps running.
 - `-idle 10m`: how long the server may sit empty before waity stops it. A player visiting the lobby counts as online.
 - `-tips <file>`: one line per tip. waity posts a random one in the server chat every `-tip-every`, and only while somebody is moving. Needs RCON.
+- `-tip-log <file>`: waity adds a line to the file for every tip it shows, and empties it when the server starts. `waity-bot -tip-log` reads it.
 - `-players <file>`: waity keeps the file up to date with how many players are on the server and in the lobby. Give the same file to `waity-bot -players` and the bot shows the counts as its Discord status.
 - `-lobby-ping <ms>`: the ping shown for every player in the lobby.
 - `-denied-hint "..."`: a second line for the kick message that players who are not whitelisted see.
@@ -73,7 +74,7 @@ DISCORD_TOKEN=... waity-bot -dir /srv/minecraft/server -links /srv/minecraft/lin
 
 - `/whitelist username` adds the Minecraft account, one per Discord member, and sets the member's nickname to it. `-links` is the file that remembers who added which account.
 - `/protip add|list|remove` manages the tips file. Administrators only, and only registered when `-tips` is set.
-- `-chat <channel id>` mirrors the game chat with that Discord channel in both directions. A message gets a 💤 reaction when nobody was in the game to see it. Turn on the Message Content intent for the bot in the Discord developer portal first.
+- `-chat <channel id>` mirrors the game chat with that Discord channel in both directions. A message gets a 💤 reaction when nobody was in the game to see it. Give `waity` and `waity-bot` the same `-tip-log <file>` to post the tips there as well. Turn on the Message Content intent for the bot in the Discord developer portal first.
 - `-role <role id>` gives that role to every member who whitelists an account, and on start to everyone who already has. Let only that role send messages in the chat channel to keep it to whitelisted players.
 
 Invite the bot with the `bot` and `applications.commands` scopes and the Manage Nicknames permission, plus Manage Roles for `-role` with the bot's own role above that one. Set `DISCORD_GUILD_ID` to register the commands in one server only. [deploy/waity-bot.service](deploy/waity-bot.service) is a systemd unit that reads `DISCORD_TOKEN` from a `bot.env` file.
